@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>BrightChat</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+ <div id="chat">
+   <ul id="messages"></ul>
+   <form id="form">
+     <input id="input" placeholder="Type..." autocomplete="off"/>
+     <select id="pm"><option value="">Public</option></select>
+     <button>Send</button>
+   </form>
+ </div>
+
+ <script>
+  const socket = io();
+  const form = document.getElementById('form');
+  const input = document.getElementById('input');
+  const msgs  = document.getElementById('messages');
+  const pmSel = document.getElementById('pm');
+
+  socket.on('users', list => {
+    pmSel.innerHTML = '<option value="">Public</option>';
+    list.forEach(id => { if (id!==socket.id){ 
+      const o=document.createElement('option'); o.value=id; o.text=id.slice(0,4); pmSel.appendChild(o);} });
+  });
+
+  socket.on('chat message', d => addMsg(`${d.from.slice(0,4)}: ${d.text}`));
+  socket.on('private message', d => addMsg(`(PM) ${d.from.slice(0,4)}: ${d.text}`));
+
+  form.addEventListener('submit', e=>{
+    e.preventDefault();
+    if (!input.value) return;
+    if (pmSel.value){
+      socket.emit('private message',{content:input.value,to:pmSel.value});
+      addMsg(`(→${pmSel.selectedOptions[0].text}) ${input.value}`);
+    } else socket.emit('chat message',input.value);
+    input.value='';
+  });
+
+  function addMsg(t){ const li=document.createElement('li'); li.textContent=t; msgs.appendChild(li); msgs.scrollTop=msgs.scrollHeight; }
+ </script>
+</body>
+</html>
+

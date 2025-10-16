@@ -1,0 +1,13 @@
+body{
+  margin:0;
+  font-family:'Trebuchet MS',sans-serif;
+  background:linear-gradient(135deg,#ff00ff,#00ffff);
+  color:#fff;
+}
+#chat{display:flex;flex-direction:column;height:100vh;}
+#messages{flex:1;list-style:none;padding:20px;overflow-y:auto;}
+#messages li{margin:6px 0;padding:10px;border-radius:5px;background:rgba(0,0,0,.35);}
+#form{display:flex;}
+#input{flex:1;padding:10px;border:none;}
+select,button{padding:10px;border:none;cursor:pointer;}
+button{background:#ffea00;color:#000;font-weight:bold;}
